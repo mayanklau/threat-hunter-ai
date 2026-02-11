@@ -1,0 +1,95 @@
+playbook_id: PB-LATMOV-001
+name: Lateral Movement Investigation
+category: Lateral Movement
+description: >
+  Playbook for investigating and responding to lateral movement
+  activity including remote services abuse, credential theft,
+  and internal reconnaissance.
+severity: high
+mitre_techniques:
+  - T1021
+  - T1021.001
+  - T1021.002
+  - T1021.004
+  - T1021.006
+  - T1078
+  - T1053
+  - T1047
+tags:
+  - lateral-movement
+  - rdp
+  - smb
+  - wmi
+  - credential-abuse
+phases:
+  - phase_number: 1
+    name: Detection & Scope
+    description: >
+      Identify lateral movement indicators and map the scope of
+      account compromise and system access.
+    actions:
+      - Review authentication logs for anomalous logon patterns
+      - Check for pass-the-hash/pass-the-ticket indicators
+      - Map RDP session history across environment
+      - Review SMB access patterns for unusual file shares
+      - Check WMI/WinRM remote execution logs
+      - Identify accounts with anomalous logon times/locations
+    tools:
+      - SIEM/Elasticsearch
+      - EDR
+      - Windows Event Logs (4624, 4625, 4648, 4672)
+    estimated_time: 1h
+
+  - phase_number: 2
+    name: Containment
+    description: >
+      Limit attacker's ability to move laterally while
+      preserving evidence and business operations.
+    actions:
+      - Disable or reset compromised accounts
+      - Enable MFA on critical accounts
+      - Restrict RDP access via firewall rules
+      - Apply network micro-segmentation
+      - Block suspicious internal IP-to-IP connections
+      - Deploy honeytokens on target systems
+    tools:
+      - Active Directory
+      - Firewall
+      - EDR
+      - Network access control
+    estimated_time: 45m
+
+  - phase_number: 3
+    name: Investigation & Forensics
+    description: >
+      Deep forensic analysis to understand full attack path
+      and identify all compromised systems.
+    actions:
+      - Build authentication graph (source -> dest -> accounts)
+      - Analyze NTLM vs Kerberos authentication patterns
+      - Check for golden/silver ticket indicators
+      - Review scheduled tasks and services on accessed systems
+      - Analyze process execution chains on compromised hosts
+      - Search for credential dumping artifacts (LSASS access)
+    tools:
+      - Forensic toolkit
+      - BloodHound/SharpHound
+      - Event log analysis
+    estimated_time: 3h
+
+  - phase_number: 4
+    name: Remediation
+    description: >
+      Eliminate attacker access and harden against future lateral movement.
+    actions:
+      - Reset krbtgt account (twice with 12h gap)
+      - Rotate all service account passwords
+      - Implement LAPS for local admin passwords
+      - Deploy Credential Guard on endpoints
+      - Restrict WMI/WinRM to admin workstations
+      - Implement privileged access workstations (PAW)
+    tools:
+      - Active Directory
+      - Group Policy
+      - PAM solution
+    estimated_time: 4h

@@ -1,0 +1,85 @@
+# =============================================================================
+# Threat Hunter AI (TEPES) - Configuration
+# =============================================================================
+
+app:
+  name: "Threat Hunter AI"
+  version: "1.0.0"
+  description: "Enterprise-Grade AI-Powered Threat Hunting Platform"
+
+llm:
+  provider: "ollama"
+  model: "mixtral:8x7b"
+  temperature: 0.1
+  max_tokens: 4096
+  system_prompt: |
+    You are an expert cybersecurity threat hunter and incident response analyst.
+    You have deep knowledge of MITRE ATT&CK, Sigma detection rules, Elasticsearch
+    queries, and incident response procedures. Provide precise, actionable,
+    technically accurate analysis. Reference specific technique IDs, detection
+    rules, and query syntax. Always prioritize accuracy over speculation.
+
+vector_store:
+  collection_names:
+    mitre_techniques: "mitre_attack_techniques"
+    sigma_rules: "sigma_detection_rules"
+    playbooks: "ir_playbooks"
+    iocs: "threat_indicators"
+  search_top_k: 10
+  similarity_threshold: 0.3
+
+sigma:
+  conversion_targets:
+    - elasticsearch
+    - splunk
+    - kibana
+  severity_levels:
+    - critical
+    - high
+    - medium
+    - low
+    - informational
+
+hunting:
+  plan_template: "hunting_plan_v1"
+  max_sigma_rules: 20
+  max_iocs: 50
+  include_false_positive_guidance: true
+  include_triage_steps: true
+
+elasticsearch:
+  default_time_range: "now-24h"
+  max_results: 1000
+  query_templates:
+    process_creation: "process.name"
+    network_connection: "destination.ip"
+    file_creation: "file.path"
+    registry_modification: "registry.path"
+    dns_query: "dns.question.name"
+
+threat_intel:
+  feeds:
+    - name: "abuse_ipdb"
+      url: "https://api.abuseipdb.com/api/v2/blacklist"
+      interval_hours: 24
+      type: "ip"
+    - name: "alienvault_otx"
+      url: "https://otx.alienvault.com/api/v1/pulses/subscribed"
+      interval_hours: 12
+      type: "mixed"
+  ioc_types:
+    - ip
+    - domain
+    - hash_md5
+    - hash_sha1
+    - hash_sha256
+    - url
+    - email
+    - cve
+
+logging:
+  level: "INFO"
+  format: "json"
+  file: "logs/tepes.log"
+  max_size_mb: 100
+  backup_count: 5

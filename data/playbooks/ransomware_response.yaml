@@ -1,0 +1,131 @@
+playbook_id: PB-RANSOMWARE-001
+name: Ransomware Incident Response
+category: Ransomware
+description: >
+  Comprehensive incident response playbook for ransomware attacks including
+  data encryption (T1486), inhibit system recovery (T1490), and data
+  exfiltration for double extortion scenarios.
+severity: critical
+mitre_techniques:
+  - T1486
+  - T1490
+  - T1048
+  - T1059
+  - T1078
+  - T1021
+tags:
+  - ransomware
+  - encryption
+  - data-exfil
+  - extortion
+phases:
+  - phase_number: 1
+    name: Detection & Triage
+    description: >
+      Identify ransomware indicators and determine scope of infection.
+      Check for ransom notes, encrypted file extensions, and lateral
+      movement indicators.
+    actions:
+      - Check for ransom notes on affected systems
+      - Identify encrypted file extensions and patterns
+      - Query SIEM for vssadmin, wmic shadowcopy, bcdedit commands
+      - Check for unusual SMB/RDP connections in last 72h
+      - Review EDR alerts for suspicious process trees
+    tools:
+      - SIEM/Elasticsearch
+      - EDR Console
+      - Network monitoring
+    estimated_time: 30m
+
+  - phase_number: 2
+    name: Containment
+    description: >
+      Isolate affected systems to prevent further encryption and
+      lateral movement. Preserve evidence for forensics.
+    actions:
+      - Network-isolate infected hosts (do NOT power off)
+      - Block C2 domains/IPs at firewall
+      - Disable compromised accounts
+      - Segment network to protect unaffected systems
+      - Snapshot VMs before remediation
+      - Preserve memory dumps for forensics
+    tools:
+      - EDR isolation
+      - Firewall/proxy
+      - Active Directory
+      - Hypervisor console
+    estimated_time: 1h
+
+  - phase_number: 3
+    name: Investigation
+    description: >
+      Determine initial access vector, dwell time, lateral movement
+      paths, and data exfiltration scope.
+    actions:
+      - Analyze initial access (phishing, RDP brute force, VPN exploit)
+      - Build timeline of attacker activity
+      - Map lateral movement using RDP/SMB/WMI logs
+      - Check for data staging and exfiltration indicators
+      - Identify ransomware variant and check for available decryptors
+      - Review cloud storage and email for exfiltrated data
+    tools:
+      - Forensic toolkit
+      - Timeline analysis
+      - Threat intel platforms
+      - ID Ransomware / No More Ransom
+    estimated_time: 4h
+
+  - phase_number: 4
+    name: Eradication
+    description: >
+      Remove ransomware artifacts, close initial access vectors,
+      and ensure persistence mechanisms are eliminated.
+    actions:
+      - Remove ransomware binaries and scripts
+      - Clean registry run keys and scheduled tasks
+      - Patch exploited vulnerabilities
+      - Reset all potentially compromised credentials
+      - Remove unauthorized remote access tools
+      - Verify no remaining backdoors or webshells
+    tools:
+      - EDR
+      - Antimalware
+      - Patch management
+      - Active Directory
+    estimated_time: 2h
+
+  - phase_number: 5
+    name: Recovery
+    description: >
+      Restore systems from clean backups and verify integrity
+      before returning to production.
+    actions:
+      - Restore from last known clean backup
+      - Verify backup integrity before restoration
+      - Rebuild compromised systems from gold images
+      - Restore data from offline/immutable backups
+      - Validate system functionality before reconnecting
+      - Monitor recovered systems for re-infection indicators
+    tools:
+      - Backup systems
+      - System imaging
+      - Monitoring tools
+    estimated_time: 8h
+
+  - phase_number: 6
+    name: Post-Incident
+    description: >
+      Document lessons learned, improve detection, and harden
+      environment against future ransomware attacks.
+    actions:
+      - Conduct post-incident review meeting
+      - Document full incident timeline and response actions
+      - Update detection rules based on observed TTPs
+      - Implement additional backup protections
+      - Review and improve network segmentation
+      - Schedule tabletop exercise for ransomware scenario
+    tools:
+      - Documentation
+      - SIEM rule editor
+      - Change management
+    estimated_time: 2h

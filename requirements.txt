@@ -1,0 +1,48 @@
+# Core Framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+
+# Vector Store & Embeddings
+chromadb==0.5.23
+sentence-transformers==3.3.1
+
+# LLM Integration
+httpx==0.28.1
+ollama==0.4.7
+
+# Data Processing
+pyyaml==6.0.2
+jinja2==3.1.5
+python-dateutil==2.9.0
+orjson==3.10.14
+
+# HTTP & Networking
+aiohttp==3.11.11
+aiofiles==24.1.0
+requests==2.32.3
+
+# Security & Auth
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.20
+
+# Logging & Monitoring
+structlog==24.4.0
+rich==13.9.4
+
+# CLI
+click==8.1.8
+tabulate==0.9.0
+
+# Testing
+pytest==8.3.4
+pytest-asyncio==0.25.0
+pytest-cov==6.0.0
+httpx==0.28.1
+
+# Utilities
+python-dotenv==1.0.1
+tenacity==9.0.0
+cachetools==5.5.1

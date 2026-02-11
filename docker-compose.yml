@@ -1,0 +1,85 @@
+version: "3.9"
+
+services:
+  # ── TEPES API Server ──
+  tepes:
+    build:
+      context: .
+      target: production
+    container_name: tepes-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - chromadb_data:/app/data/chromadb
+    environment:
+      - TEPES_LOG_LEVEL=info
+      - TEPES_LLM_HOST=http://ollama:11434
+      - TEPES_LLM_MODEL=mixtral:8x7b-instruct-v0.1-q4_K_M
+      - TEPES_VECTOR_STORE_PATH=/app/data/chromadb
+      - TEPES_API_KEY=${TEPES_API_KEY:-}
+    depends_on:
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - tepes-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Ollama LLM Server ──
+  ollama:
+    image: ollama/ollama:latest
+    container_name: tepes-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    restart: unless-stopped
+    networks:
+      - tepes-net
+    # GPU support (uncomment for NVIDIA GPU)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # ── TEPES Dev Server (hot reload) ──
+  tepes-dev:
+    build:
+      context: .
+      target: development
+    container_name: tepes-dev
+    ports:
+      - "8001:8000"
+    volumes:
+      - .:/app
+      - chromadb_data:/app/data/chromadb
+    environment:
+      - TEPES_LOG_LEVEL=debug
+      - TEPES_LLM_HOST=http://ollama:11434
+      - TEPES_LLM_MODEL=mixtral:8x7b-instruct-v0.1-q4_K_M
+    depends_on:
+      - ollama
+    profiles:
+      - dev
+    networks:
+      - tepes-net
+
+volumes:
+  chromadb_data:
+    driver: local
+  ollama_models:
+    driver: local
+
+networks:
+  tepes-net:
+    driver: bridge
